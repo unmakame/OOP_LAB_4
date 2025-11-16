@@ -4,6 +4,7 @@
 #include <sstream>
 #include<initializer_list>
 #include<cmath>
+#include<memory>
 
 #include<array.h>
 #include<point.h>
@@ -28,7 +29,7 @@ public:
     Point<T> Centr();
 
     Figure(size_t);
-    Figure(const std::initializer_list<Point<T>>&);
+    Figure(const std::initializer_list<Point<T>>& lst);
 
     friend bool operator== <>(const Figure<T>&, const Figure<T>&);
     friend bool operator!= <>(const Figure<T>&, const Figure<T>&);
@@ -40,9 +41,9 @@ public:
     void PrintPoints(std::ostream&);
 
 protected:
-    Array<Point<T>> v;
-    long double CalcArea(const Array<Point<T>>&) const;
-    Point<T> CalcCentr(const Array<Point<T>>&) const;
+    Array<std::unique_ptr<Point<T>>> v;
+    long double CalcArea(const Array<std::unique_ptr<Point<T>>>&) const;
+    Point<T> CalcCentr(const Array<std::unique_ptr<Point<T>>>&) const;
 };
 
 #include<figure.ipp>

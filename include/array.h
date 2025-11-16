@@ -3,13 +3,14 @@
 #include <cstddef>
 #include <stdexcept>
 #include <initializer_list>
+#include <memory>
 
 template<class T>
 class Array {
 private:
     size_t sz;
     size_t cap;
-    T* v;
+    std::unique_ptr<T>* v;
 
 public:
     Array();
