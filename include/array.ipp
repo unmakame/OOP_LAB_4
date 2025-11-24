@@ -3,111 +3,98 @@
 #include "array.h"
 
 template<class T>
-Array<T>::Array() : sz(0), cap(1), v(new std::unique_ptr<T>[cap]) {}
+Array<T>::Array() : size_array(0), capacity(1), data_array(std::make_unique<T[]>(capacity)) {}
 
 template<class T>
-Array<T>::Array(size_t n) : sz(n), cap(n > 0 ? 4 * n : 1), v(new std::unique_ptr<T>[cap]) {
-    for (size_t i = 0; i < sz; ++i) {
-        v[i] = std::make_unique<T>();
+Array<T>::Array(size_t n) : size_array(n), capacity(n > 0 ? 4 * n : 1), data_array(std::make_unique<T[]>(capacity)) {
+    for (size_t i = 0; i < size_array; ++i) {
+        data_array[i] = T();
     }
 }
 
 template<class T>
-Array<T>::Array(const std::initializer_list<T>& lst) : sz(lst.size()), cap(lst.size() > 0 ? 4 * lst.size() : 1), v(new std::unique_ptr<T>[cap]) {
+Array<T>::Array(const std::initializer_list<T>& lst) : size_array(lst.size()), capacity(lst.size() > 0 ? 4 * lst.size() : 1), data_array(std::make_unique<T[]>(capacity)) {
     size_t i = 0;
     for (const auto& item : lst) {
-        v[i++] = std::make_unique<T>(item);
+        data_array[i++] = item;
     }
 }
 
 template<class T>
-Array<T>::Array(const Array<T>& other) : sz(other.sz), cap(other.cap), v(new std::unique_ptr<T>[cap]) {
-    for (size_t i = 0; i < sz; ++i) {
-        v[i] = std::make_unique<T>(*other.v[i]);
+Array<T>::Array(const Array<T>& other) : size_array(other.size_array), capacity(other.capacity), data_array(std::make_unique<T[]>(capacity)) {
+    for (size_t i = 0; i < size_array; ++i) {
+        data_array[i] = other.data_array[i];
     }
 }
 
 template<class T>
-Array<T>::~Array() {
-    delete[] v;
-}
+Array<T>::~Array() = default;
 
 template<class T>
 void Array<T>::push(const T& value) {
-    if (sz == cap) {
-        resize(2 * cap);
+    if (size_array == capacity) {
+        resize(2 * capacity);
     }
-    v[sz++] = std::make_unique<T>(value);
+    data_array[size_array++] = value;
 }
 
 template<class T>
 T Array<T>::pop() {
-    if (sz == 0) {
+    if (size_array == 0) {
         throw std::out_of_range("Array is empty");
     }
-    T value = *v[--sz];
-    v[sz].reset();
-    return value;
+    return data_array[--size_array];
 }
 
 template<class T>
 void Array<T>::resize(size_t newsize) {
-    if (newsize < sz) {
-        for (size_t i = newsize; i < sz; ++i) {
-            v[i].reset();
-        }
-        sz = newsize;
+    if (newsize < size_array) {
+        size_array = newsize;
     }
-    std::unique_ptr<T>* new_v = new std::unique_ptr<T>[newsize];
-    for (size_t i = 0; i < sz; ++i) {
-        new_v[i] = std::move(v[i]);
+    
+    std::unique_ptr<T[]> new_data = std::make_unique<T[]>(newsize);
+    for (size_t i = 0; i < size_array; ++i) {
+        new_data[i] = std::move(data_array[i]);
     }
-    for (size_t i = sz; i < newsize; ++i) {
-        new_v[i] = std::make_unique<T>();
-    }
-    delete[] v;
-    v = new_v;
-    cap = newsize;
+    
+    data_array = std::move(new_data);
+    capacity = newsize;
 }
 
 template<class T>
 void Array<T>::clear() {
-    for (size_t i = 0; i < sz; ++i) {
-        v[i].reset();
-    }
-    sz = 0;
+    size_array = 0;
 }
 
 template<class T>
 size_t Array<T>::size() const {
-    return sz;
+    return size_array;
 }
 
 template<class T>
 T& Array<T>::operator[](size_t index) {
-    if (index >= sz) {
+    if (index >= size_array) {
         throw std::out_of_range("Index out of range");
     }
-    return *v[index];
+    return data_array[index];
 }
 
 template<class T>
 const T& Array<T>::operator[](size_t index) const {
-    if (index >= sz) {
+    if (index >= size_array) {
         throw std::out_of_range("Index out of range");
     }
-    return *v[index];
+    return data_array[index];
 }
 
 template<class T>
 Array<T>& Array<T>::operator=(const Array<T>& other) {
     if (this != &other) {
-        delete[] v;
-        sz = other.sz;
-        cap = other.cap;
-        v = new std::unique_ptr<T>[cap];
-        for (size_t i = 0; i < sz; ++i) {
-            v[i] = std::make_unique<T>(*other.v[i]);
+        size_array = other.size_array;
+        capacity = other.capacity;
+        data_array = std::make_unique<T[]>(capacity);
+        for (size_t i = 0; i < size_array; ++i) {
+            data_array[i] = other.data_array[i];
         }
     }
     return *this;

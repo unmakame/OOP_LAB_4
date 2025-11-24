@@ -8,9 +8,9 @@
 template<class T>
 class Array {
 private:
-    size_t sz;
-    size_t cap;
-    std::unique_ptr<T>* v;
+    size_t size_array;
+    size_t capacity;
+    std::unique_ptr<T[]> data_array;
 
 public:
     Array();

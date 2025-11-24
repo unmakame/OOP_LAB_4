@@ -1,6 +1,6 @@
 #pragma once
 
-#include <five.h>
+#include "five.h"
 
 template<class T>
 Five<T>::Five() : Figure<T>(5) {}

@@ -1,15 +1,15 @@
 #pragma once
 
-#include<initializer_list>
-#include<stdexcept>
+#include <initializer_list>
+#include <stdexcept>
+#include "figure.h"
 
-#include<figure.h>
-
-template<class T> class Five : public Figure<T> {
+template<class T> 
+class Five : public Figure<T> {
 public:
     Five();
-    Five(const std::initializer_list<Point<T>>&);
+    Five(const std::initializer_list<Point<T>>& lst);
     ~Five();
 };
 
-#include<five.ipp>
+#include "five.ipp"

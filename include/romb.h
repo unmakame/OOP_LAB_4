@@ -8,7 +8,7 @@ template<class T>
 class Rhomb : public Figure<T> {
 public:
     Rhomb();
-    Rhomb(const std::initializer_list<Point<T>>&);
+    Rhomb(const std::initializer_list<Point<T>>& lst);
     ~Rhomb();
 };
 
